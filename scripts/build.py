@@ -8,7 +8,7 @@ Each card is composed as a raster collage (Pillow + cairosvg) and wrapped in a
 small SVG that rounds its corners and carries the gutter, so the README can lay
 cards side by side as a bento grid.
 """
-import base64, datetime as dt, io, json, math, os, re, sys, urllib.request
+import base64, datetime as dt, io, json, math, os, random, re, sys, urllib.parse, urllib.request
 
 from PIL import Image, ImageDraw, ImageOps
 
@@ -46,16 +46,47 @@ def fetch_live(profile, live):
         live["public_repos"] = api(f"/users/{owner}", token)[0]["public_repos"]
     attempt("user", user)
 
+    today = dt.datetime.now(dt.timezone.utc).date()
     if token:
         def contrib():
-            q = "query($l:String!){user(login:$l){contributionsCollection{contributionCalendar{totalContributions}}}}"
+            q = ("query($l:String!){user(login:$l){contributionsCollection{contributionCalendar{"
+                 "totalContributions weeks{contributionDays{date contributionCount contributionLevel}}}}}}")
             req = urllib.request.Request("https://api.github.com/graphql",
                                          data=json.dumps({"query": q, "variables": {"l": owner}}).encode(),
                                          headers={"Authorization": "Bearer " + token, "User-Agent": "profile-readme-builder"})
             with urllib.request.urlopen(req, timeout=30) as r:
                 d = json.load(r)
-            live["contributions"] = d["data"]["user"]["contributionsCollection"]["contributionCalendar"]["totalContributions"]
+            cal = d["data"]["user"]["contributionsCollection"]["contributionCalendar"]
+            live["contributions"] = cal["totalContributions"]
+            levels = {"NONE": 0, "FIRST_QUARTILE": 1, "SECOND_QUARTILE": 2, "THIRD_QUARTILE": 3, "FOURTH_QUARTILE": 4}
+            days = [(c["date"], c["contributionCount"], levels.get(c["contributionLevel"], 0))
+                    for w in cal["weeks"] for c in w["contributionDays"]]
+            live["streak"] = streaks(days, today)
+            live["calendar"] = [list(x) for x in days[-7 * 19:]]
         attempt("contributions", contrib)
+
+    def commits_year():
+        q = f"author:{owner} committer-date:>={today.year}-01-01"
+        live["commits_year"] = api("/search/commits?per_page=1&q=" + urllib.parse.quote(q), token)[0]["total_count"]
+    attempt("commits this year", commits_year)
+
+    def prs():
+        q = f"author:{owner} is:pr is:merged"
+        live["prs_merged"] = api("/search/issues?per_page=1&q=" + urllib.parse.quote(q), token)[0]["total_count"]
+    attempt("merged PRs", prs)
+
+    def busiest():
+        since = (today - dt.timedelta(days=30)).isoformat()
+        q = urllib.parse.quote(f"author:{owner} committer-date:>={since}")
+        items = api(f"/search/commits?per_page=100&sort=committer-date&q={q}", token)[0]["items"]
+        tally = {}
+        for it in items:
+            repo = it["repository"]
+            if not repo.get("private") and repo["full_name"].lower() != f"{owner}/{owner}".lower():
+                tally[repo["full_name"]] = tally.get(repo["full_name"], 0) + 1
+        if tally:
+            live["busiest"] = max(tally, key=tally.get)
+    attempt("busiest repo", busiest)
 
     for p in profile["projects"]:
         if not p.get("repo"):
@@ -73,6 +104,24 @@ def fetch_live(profile, live):
             rec["languages"] = api(f"/repos/{p['repo']}/languages", token)[0]
         attempt(p["repo"], one)
     live["updated"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def streaks(days, today):
+    """days: [(iso, count, level)] oldest first. A day with no contributions yet
+    today doesn't break the streak; the run is counted up to yesterday."""
+    active = {d for d, n, lvl in days if (n or lvl)}
+    cur, d = 0, today
+    if d.isoformat() not in active:
+        d -= dt.timedelta(days=1)
+    while d.isoformat() in active:
+        cur, d = cur + 1, d - dt.timedelta(days=1)
+    since = (d + dt.timedelta(days=1)).isoformat() if cur else None
+    best = run = 0
+    for iso, n, lvl in days:
+        run = run + 1 if iso in active else 0
+        best = max(best, run)
+    last30 = sum(1 for i in range(30) if (today - dt.timedelta(days=i)).isoformat() in active)
+    return {"current": cur, "since": since, "longest": best, "active_30": last30, "as_of": today.isoformat()}
 
 
 def day(iso):
@@ -207,47 +256,112 @@ def scrap(w, h, base, seed, sides="tblr", amp=3, grid=False):
 
 
 def pulse(p, live):
+    """Streak card: a torn tear-off calendar page, four stat scraps, a stamped heatmap."""
     w, h = 424, 504
     cv = canvas(w, h, (226, 226, 222), seed=21)
-    C.text(cv, 22, 44, "The last 12 months", "BrTextBold", 16, INK)
-    n = live.get("contributions")
-    digits = f"{n:,}".replace(",", "") if isinstance(n, int) else "0"
-    papers = [((17, 17, 19), WHITE), (WHITE, INK), (BLUE, WHITE), ((246, 236, 70), INK), (WHITE, INK)]
-    tw = min(92, (w - 40) / len(digits) - 4)
-    x = 22
-    for i, ch in enumerate(digits):
-        bg, fg = papers[i % len(papers)]
-        tile = C.paper(tw, 150, bg, seed=40 + i)
-        d = ImageDraw.Draw(tile)
-        d.text((tile.width / 2, tile.height * 0.86), ch, font=C.font("BrDisplayCond", 150), fill=fg + (255,), anchor="ms")
-        tile = C.tear(tile, "tblr", amp=2.5, seed=50 + i)
-        C.place(cv, tile, x + tw / 2, 146 + (i % 2) * 8 - 4, angle=[-4, 3, -2, 5, -3][i % 5])
-        x += tw + 4
-    note(cv, 24, 268, "contributions. yes, every one counted.", 25, INK, angle=-1.5)
-    # languages as torn strips, one per language, length = share
-    keep, other = {"Python": 0, "Rust": 0, "TypeScript": 0}, 0
-    for rec in (live.get("repos") or {}).values():
-        for lang, v in (rec.get("languages") or {}).items():
-            if lang in keep:
-                keep[lang] += v
+    st = live.get("streak") or {}
+    cur, best = st.get("current", 0), st.get("longest", 0)
+
+    # tear-off calendar page with the streak
+    pw, ph = 232, 212
+    page = C.paper(pw, ph, WHITE, seed=31)
+    d = ImageDraw.Draw(page)
+    d.rectangle([0, 0, px(pw), px(44)], fill=RED + (255,))
+    d.text((px(pw / 2), px(31)), "DAY STREAK", font=C.font("BrDisplayCond", 26), fill=WHITE + (255,), anchor="ms")
+    for hx in (34, pw - 34):  # binder holes
+        d.ellipse([px(hx - 6), px(8), px(hx + 6), px(20)], fill=(226, 226, 222, 255))
+    num = str(cur)
+    size = 178
+    while C.text_width(num, "BrDisplayCond", size, spacing=-4) > pw - 30:
+        size -= 6
+    f = C.font("BrDisplayCond", size)
+    tw = C.text_width(num, "BrDisplayCond", size, spacing=-4)
+    xx = (pw - tw) / 2
+    for ch in num:
+        d.text((px(xx), px(176)), ch, font=f, fill=INK + (255,), anchor="ls")
+        xx += f.getlength(ch) / C.S - 4
+    if st.get("since"):
+        sub = "days in a row, since " + day(st["since"])
+    else:
+        sub = "fresh start today"
+    d.text((px(pw / 2), px(200)), sub, font=C.font("BrTextBold", 13), fill=INK + (255,), anchor="ms")
+    page = C.tear(page, "b", amp=4, seed=32)
+    C.place(cv, page, 136, 136, angle=-3)
+    C.place(cv, C.tape(76, 22, seed=33), 140, 30, angle=4, drop=False)
+
+    # four stat scraps down the right side
+    stats = [
+        (f"{live.get('contributions', 0):,}", "contributions, 12 months", WHITE, INK),
+        (f"{live.get('commits_year', 0):,}", f"commits in {st.get('as_of', '2026')[:4]}", (17, 17, 19), WHITE),
+        (f"{live.get('prs_merged', 0)}", "pull requests merged", (246, 236, 70), INK),
+        (f"{st.get('active_30', 0)}/30", "days active this month", BLUE, WHITE),
+    ]
+    for i, (val, lab, bg, fg) in enumerate(stats):
+        sc = C.paper(146, 54, bg, seed=140 + i)
+        dd = ImageDraw.Draw(sc)
+        dd.text((px(10), px(33)), val, font=C.font("BrDisplayCond", 34), fill=fg + (255,), anchor="ls")
+        dd.text((px(11), px(47)), lab, font=C.font("BrTextBold", 11), fill=fg + (255,), anchor="ls")
+        sc = C.tear(sc, "tblr", amp=2.2, seed=150 + i)
+        C.place(cv, sc, 336, 46 + i * 60, angle=[2.5, -1.8, 1.4, -2.6][i])
+
+    # pen note on the record
+    if cur and cur >= best:
+        msg = "longest run this year, still going"
+    elif best:
+        msg = f"best run this year: {best} days"
+    else:
+        msg = "first square goes in today"
+    note(cv, 22, 272, msg, 25, angle=-1.5)
+
+    # stamped heatmap, last 18 weeks, Sunday on top
+    cal = live.get("calendar") or []
+    cell, gap = 17, 4
+    weeks = 18
+    x0, y0 = 24, 292
+    lay = Image.new("RGBA", cv.size, (0, 0, 0, 0))
+    dl = ImageDraw.Draw(lay)
+    rnd = random.Random(7)
+    alpha = [0, 95, 150, 205, 255]
+    if cal:
+        last = dt.date.fromisoformat(cal[-1][0])
+        start = last - dt.timedelta(days=(last.weekday() + 1) % 7 + 7 * (weeks - 1))  # a Sunday
+        cal = [c for c in cal if c[0] >= start.isoformat()]
+        col0 = (dt.date.fromisoformat(cal[0][0]) - start).days
+        last_xy = None
+        for k, (iso, n, lvl) in enumerate(cal):
+            pos = k + col0
+            col, row = pos // 7, pos % 7
+            if col >= weeks:
+                break
+            cx = x0 + col * (cell + gap) + cell / 2 + rnd.uniform(-0.8, 0.8)
+            cy = y0 + row * (cell + gap) + cell / 2 + rnd.uniform(-0.8, 0.8)
+            a = math.radians(rnd.uniform(-6, 6))
+            pts = []
+            for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                hx, hy = sx * cell / 2 * rnd.uniform(.93, 1.0), sy * cell / 2 * rnd.uniform(.93, 1.0)
+                pts.append((px(cx + hx * math.cos(a) - hy * math.sin(a)), px(cy + hx * math.sin(a) + hy * math.cos(a))))
+            lvl = lvl or (0 if not n else 1)
+            if lvl:
+                col_ = INK if lvl == 4 else BLUE
+                dl.polygon(pts, fill=col_ + (alpha[lvl] if lvl < 4 else 235,))
             else:
-                other += v
-    rows = sorted(keep.items(), key=lambda kv: -kv[1]) + [("Other", other)]
-    total = sum(v for _, v in rows) or 1
-    C.text(cv, 22, 322, "Written in", "BrTextBold", 16, INK)
-    for i, (lang, v) in enumerate(rows):
-        share = v / total
-        lw = C.text_width(lang, "BrDisplayCond", 24) + 30
-        sw = max(lw, (w - 150) * v / max(rows[0][1], 1))
-        bg = BLUE if i == 0 else (WHITE if i % 2 else (17, 17, 19))
-        fg = WHITE if bg != WHITE else INK
-        strip = C.paper(sw, 34, bg, seed=60 + i)
-        ImageDraw.Draw(strip).text((px(10), px(25)), lang, font=C.font("BrDisplayCond", 24), fill=fg + (255,), anchor="ls")
-        strip = C.tear(strip, "r", amp=3, seed=70 + i)
-        C.place(cv, strip, 18, 336 + i * 40, angle=0, anchor="tl")
-        note(cv, w - 70, 372 + i * 40, f"{round(share*100)}%", 26)
-    stamp(cv, 352, 300, [f"{live.get('public_repos', '-')} REPOS", "PUBLIC"], angle=8, w=96)
-    save("pulse", cv, w, h, f"{n} contributions in the last year, and the languages the featured repos use.")
+                dl.polygon(pts, outline=GRAPHITE + (110,), width=px(1.1))
+            last_xy = (cx, cy)
+    lay = C._grit(lay, 9, keep=0.86, blur=0.5)
+    cv.alpha_composite(lay)
+    if cal and last_xy:
+        C.pen(cv, C.loop_scribble(last_xy[0], last_xy[1], 15, 13, turns=1.3, seed=12), width=2.2, seed=13)
+        C.pen(cv, C.loop_scribble(w - 92, 480, 9, 8, turns=1.2, seed=15), width=2, seed=16)
+        note(cv, w - 76, 488, "= today", 23)
+
+    # busiest repo, handwritten
+    busy = live.get("busiest")
+    if busy:
+        name = next((q["title"] for q in p["projects"] if q.get("repo") == busy), busy.split("/")[-1].replace("-", " "))
+        note(cv, 22, 488, f"busiest lately: {name}", 24, INK, angle=-1)
+    alt = (f"{cur}-day contribution streak, longest this year {best}. "
+           f"{live.get('contributions', 0)} contributions in the last 12 months.")
+    save("pulse", cv, w, h, alt)
 
 
 def link_card(l, i):

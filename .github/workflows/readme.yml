@@ -2,7 +2,8 @@ name: Rebuild README collage
 
 on:
   schedule:
-    - cron: "30 0 * * *"   # 06:00 IST
+    - cron: "30 0 * * *"   # 6:00 AM IST
+    - cron: "0 18 * * *"   # 11:30 PM IST, so the streak never looks a day behind
   workflow_dispatch:
   push:
     branches: [main]
