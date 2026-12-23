@@ -1,0 +1,61 @@
+{
+  "contributions": 2564,
+  "public_repos": 43,
+  "repos": {
+    "Stewy8506/3D-Bike-Game": {
+      "commits": 1,
+      "languages": {
+        "CSS": 6700,
+        "HTML": 745,
+        "TypeScript": 367592
+      },
+      "latest": "Long Ride: a relaxed 3D motorcycle game on a tiny planet",
+      "latest_at": "2026-12-20T11:53:00Z",
+      "pushed_at": "2026-12-20T11:53:06Z"
+    },
+    "Stewy8506/Hex-Agent": {
+      "commits": 890,
+      "languages": {
+        "Batchfile": 429,
+        "BibTeX Style": 156486,
+        "Go Template": 2740,
+        "HTML": 86791,
+        "JavaScript": 17702,
+        "Makefile": 1054,
+        "Mako": 650,
+        "PowerShell": 24390,
+        "Python": 9283317,
+        "Rust": 1315091,
+        "Shell": 98420,
+        "TeX": 434546
+      },
+      "latest": "test(F12): MCP risk classification edges",
+      "latest_at": "2026-12-19T10:01:44Z",
+      "pushed_at": "2026-12-19T17:42:49Z"
+    },
+    "Stewy8506/Hex-App": {
+      "commits": 226,
+      "languages": {
+        "Python": 3011,
+        "Rust": 5633511,
+        "Shell": 5280
+      },
+      "latest": "desktop: SnapShot capture (front window image + accessibility text)",
+      "latest_at": "2026-12-19T07:21:16Z",
+      "pushed_at": "2026-12-19T17:42:39Z"
+    },
+    "Stewy8506/Vantage-AI": {
+      "commits": 71,
+      "languages": {
+        "CSS": 113745,
+        "HTML": 526884,
+        "JavaScript": 465,
+        "TypeScript": 461894
+      },
+      "latest": "Merge pull request #15 from Stewy8506/dependabot/npm_and_yarn/next-16.3.8",
+      "latest_at": "2026-10-08T06:35:33Z",
+      "pushed_at": "2026-12-16T17:51:10Z"
+    }
+  },
+  "updated": "2026-12-23T17:30:00Z"
+}
