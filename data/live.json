@@ -663,12 +663,12 @@
     ],
     [
       "2026-12-23",
-      36,
+      38,
       2
     ]
   ],
-  "commits_year": 1984,
-  "contributions": 2568,
+  "commits_year": 1986,
+  "contributions": 2570,
   "prs_merged": 14,
   "public_repos": 43,
   "repos": {
@@ -715,16 +715,63 @@
       "pushed_at": "2026-12-19T17:42:39Z"
     },
     "Stewy8506/Repository-Visualiser": {
-      "commits": 68
+      "commits": 68,
+      "languages": {
+        "CSS": 10397,
+        "HTML": 1082,
+        "JavaScript": 886,
+        "Rust": 169140,
+        "TypeScript": 450987
+      },
+      "latest": "docs: overhaul repository structure, configuration paths, and launch documentation",
+      "latest_at": "2026-06-13T07:19:26Z",
+      "pushed_at": "2026-06-13T07:19:29Z"
     },
     "Stewy8506/Smart-Helmet-App": {
-      "commits": 78
+      "commits": 78,
+      "languages": {
+        "C": 1488,
+        "C++": 26642,
+        "CMake": 19933,
+        "Dart": 249712,
+        "HTML": 148679,
+        "Kotlin": 8895,
+        "Objective-C": 38,
+        "Ruby": 2757,
+        "Swift": 3259
+      },
+      "latest": "Merge pull request #5 from Cyberclutch146/main",
+      "latest_at": "2026-05-31T06:50:37Z",
+      "pushed_at": "2026-05-31T06:50:38Z"
     },
     "Stewy8506/Smart-Helmet-Full-Hardware-Code": {
-      "commits": 46
+      "commits": 46,
+      "languages": {
+        "Assembly": 809690,
+        "C": 472037,
+        "C++": 137996,
+        "CMake": 717253,
+        "Dockerfile": 558,
+        "Linker Script": 138143,
+        "Python": 13215
+      },
+      "latest": "feat: implement UART audio mixing and update I2S output integration",
+      "latest_at": "2026-05-29T06:59:08Z",
+      "pushed_at": "2026-05-29T06:59:11Z"
     },
     "Stewy8506/Smart-Helmet-System": {
-      "commits": 22
+      "commits": 22,
+      "languages": {
+        "Assembly": 20147,
+        "C": 6863319,
+        "CMake": 1188,
+        "Dockerfile": 279,
+        "Linker Script": 5309,
+        "Python": 10289
+      },
+      "latest": "Readme overhaul and test delete",
+      "latest_at": "2026-06-02T14:09:38Z",
+      "pushed_at": "2026-06-02T14:09:41Z"
     },
     "Stewy8506/Vantage-AI": {
       "commits": 71,
@@ -746,5 +793,5 @@
     "longest": 43,
     "since": "2026-11-11"
   },
-  "updated": "2026-12-23T17:52:30Z"
+  "updated": "2026-12-23T18:05:30Z"
 }
