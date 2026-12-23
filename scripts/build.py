@@ -223,11 +223,14 @@ def hero(p, live):
     # red pen
     note(cv, 330, 300, "me, mid-deadlift", 30, angle=-4)
     C.arrow(cv, (440, 316), (500, 300), (526, 334), seed=3)
-    stamp(cv, 676, 74, ["KOLKATA", "22.57N 88.36E"], angle=-7, w=118)
+    stamp(cv, 668, 78, ["INTERNSHIPS", "OPEN FOR 2027"], angle=-7, w=132)
+    # credential, pasted beside the surname
+    cred = C.label("EX-VOLVO SWE", "BrDisplayCond", 44, fg=WHITE, bg=(17, 17, 19), pad=(12, 2), seed=33)
+    C.place(cv, cred, 318, 372, angle=-3, anchor="tl")
     # caption on a torn strip
     strip = C.label("Embedded systems + full-stack, from Kolkata.", "BrTextBold", 15, seed=31)
     C.place(cv, strip, 196, 470, angle=-1.5)
-    save("hero", cv, w, h, "Anuvab Das. Embedded systems and full-stack software, from Kolkata.")
+    save("hero", cv, w, h, "Anuvab Das, ex-Volvo software engineer. Embedded systems and full-stack, from Kolkata. Open to internships in 2027.")
     return cv
 
 
