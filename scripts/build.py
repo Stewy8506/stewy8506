@@ -607,7 +607,7 @@ def main():
              "links": lambda: [link_card(l, i) for i, l in enumerate(profile["links"])],
              "hex-agent": lambda: hex_agent(P["hex-agent"], live),
              "hex-desktop": lambda: hex_desktop(P["hex-desktop"], live),
-             "perch": lambda: screenshot_card(P["perch"], live, "perch.png", "perch", 200),
+             "hideout": lambda: screenshot_card(P["hideout"], live, "hideout.png", "hideout", 200),
              "vantage": lambda: screenshot_card(P["vantage"], live, "vantage.png", "vantage", 210, flip=True),
              "smart-helmet": lambda: smart_helmet(P["smart-helmet"], live),
              "dataflow": lambda: dataflow(P["dataflow"], live),

@@ -44,11 +44,11 @@
       "desc": "Native desktop app for Hex. Rust and GPUI, straight to Metal."
     },
     {
-      "id": "perch",
-      "title": "perch.",
+      "id": "hideout",
+      "title": "Hideout",
       "repo": null,
       "href": "https://games-site-omega.vercel.app",
-      "desc": "Games with a seat for everyone: booths for two or a crew, voice calls, chess, co-op jigsaw."
+      "desc": "A hangout for friend groups: games, voice calls and watch-together in one room."
     },
     {
       "id": "vantage",

@@ -6,7 +6,7 @@
 
 <a href="https://github.com/Stewy8506/Hex-Agent"><img src="./assets/hex-agent.svg" width="66.666%" alt="Hex Agent: an autonomous coding agent that tries every change in a sandbox and only applies it once your tests pass."></a><a href="https://github.com/Stewy8506/Hex-App"><img src="./assets/hex-desktop.svg" width="33.333%" alt="Hex Desktop: native Rust and GPUI desktop app for Hex Agent."></a>
 
-<a href="https://games-site-omega.vercel.app"><img src="./assets/perch.svg" width="50%" alt="perch.: games with a seat for everyone."></a><a href="https://vantage-theta-five.vercel.app/"><img src="./assets/vantage.svg" width="50%" alt="Vantage: AI copywriters that debate each other."></a>
+<a href="https://games-site-omega.vercel.app"><img src="./assets/hideout.svg" width="50%" alt="Hideout: a hangout for friend groups, with games, voice calls and watch-together in one room."></a><a href="https://vantage-theta-five.vercel.app/"><img src="./assets/vantage.svg" width="50%" alt="Vantage: AI copywriters that debate each other."></a>
 
 <a href="https://github.com/Stewy8506/Smart-Helmet-System"><img src="./assets/smart-helmet.svg" width="33.333%" alt="Smart Helmet: three microcontrollers in a motorcycle helmet: noise-cancelling audio, crash detection that calls for help, and a blind-spot camera."></a><a href="https://github.com/Stewy8506/Repository-Visualiser"><img src="./assets/dataflow.svg" width="66.666%" alt="Dataflow Visualiser: a native desktop app that maps your codebase as a live dependency graph and shows what breaks before you change a file."></a>
 
