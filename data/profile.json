@@ -2,27 +2,105 @@
   "owner": "Stewy8506",
   "name": "Anuvab Das",
   "links": [
-    {"id": "portfolio", "word": "Portfolio", "value": "anvv.tech", "href": "https://anvv.tech"},
-    {"id": "email", "word": "Email", "value": "say hello", "href": "mailto:dasanuvab38@gmail.com"},
-    {"id": "linkedin", "word": "LinkedIn", "value": "in/anv-dev", "href": "https://www.linkedin.com/in/anv-dev/"},
-    {"id": "github", "word": "GitHub", "value": "@Stewy8506", "href": "https://github.com/Stewy8506"}
+    {
+      "id": "portfolio",
+      "word": "Portfolio",
+      "value": "anvv.tech",
+      "href": "https://anvv.tech"
+    },
+    {
+      "id": "email",
+      "word": "Email",
+      "value": "say hello",
+      "href": "mailto:dasanuvab38@gmail.com"
+    },
+    {
+      "id": "linkedin",
+      "word": "LinkedIn",
+      "value": "in/anv-dev",
+      "href": "https://www.linkedin.com/in/anv-dev/"
+    },
+    {
+      "id": "github",
+      "word": "GitHub",
+      "value": "@Stewy8506",
+      "href": "https://github.com/Stewy8506"
+    }
   ],
   "projects": [
-    {"id": "hex-agent", "title": "Hex Agent", "repo": "Stewy8506/Hex-Agent", "href": "https://github.com/Stewy8506/Hex-Agent", "tag": "v0.22.0",
-     "desc": "An autonomous coding agent that tries every change in a sandbox and only applies it once your tests pass."},
-    {"id": "hex-desktop", "title": "Hex Desktop", "repo": "Stewy8506/Hex-App", "href": "https://github.com/Stewy8506/Hex-App",
-     "desc": "Native desktop app for Hex. Rust and GPUI, straight to Metal."},
-    {"id": "perch", "title": "perch.", "repo": null, "href": "https://games-site-omega.vercel.app",
-     "desc": "Games with a seat for everyone: booths for two or a crew, voice calls, chess, co-op jigsaw."},
-    {"id": "vantage", "title": "Vantage", "repo": "Stewy8506/Vantage-AI", "href": "https://vantage-theta-five.vercel.app/",
-     "desc": "AI copywriters that debate each other, then hand you the post that survives."},
-    {"id": "long-ride", "title": "Long Ride", "repo": "Stewy8506/3D-Bike-Game", "href": "https://github.com/Stewy8506/3D-Bike-Game",
-     "desc": "A slow 3D motorcycle ride around a tiny planet. Every mesh, shader and sound is made in code."}
+    {
+      "id": "hex-agent",
+      "title": "Hex Agent",
+      "repo": "Stewy8506/Hex-Agent",
+      "href": "https://github.com/Stewy8506/Hex-Agent",
+      "tag": "v0.22.0",
+      "desc": "An autonomous coding agent that tries every change in a sandbox and only applies it once your tests pass."
+    },
+    {
+      "id": "hex-desktop",
+      "title": "Hex Desktop",
+      "repo": "Stewy8506/Hex-App",
+      "href": "https://github.com/Stewy8506/Hex-App",
+      "desc": "Native desktop app for Hex. Rust and GPUI, straight to Metal."
+    },
+    {
+      "id": "perch",
+      "title": "perch.",
+      "repo": null,
+      "href": "https://games-site-omega.vercel.app",
+      "desc": "Games with a seat for everyone: booths for two or a crew, voice calls, chess, co-op jigsaw."
+    },
+    {
+      "id": "vantage",
+      "title": "Vantage",
+      "repo": "Stewy8506/Vantage-AI",
+      "href": "https://vantage-theta-five.vercel.app/",
+      "desc": "AI copywriters that debate each other, then hand you the post that survives."
+    },
+    {
+      "id": "long-ride",
+      "title": "Long Ride",
+      "repo": "Stewy8506/3D-Bike-Game",
+      "href": "https://github.com/Stewy8506/3D-Bike-Game",
+      "desc": "A slow 3D motorcycle ride around a tiny planet. Every mesh, shader and sound is made in code."
+    },
+    {
+      "id": "dataflow",
+      "title": "Dataflow Visualiser",
+      "repo": "Stewy8506/Repository-Visualiser",
+      "href": "https://github.com/Stewy8506/Repository-Visualiser",
+      "tag": "v1.0.0",
+      "desc": "A native desktop app that maps your codebase as a live dependency graph and shows what breaks before you change a file."
+    },
+    {
+      "id": "smart-helmet",
+      "title": "Smart Helmet",
+      "repo": "Stewy8506/Smart-Helmet-System",
+      "repos": [
+        "Stewy8506/Smart-Helmet-System",
+        "Stewy8506/Smart-Helmet-Full-Hardware-Code",
+        "Stewy8506/Smart-Helmet-App"
+      ],
+      "href": "https://github.com/Stewy8506/Smart-Helmet-System",
+      "desc": "Three microcontrollers in a motorcycle helmet: noise-cancelling audio, crash detection that calls for help, and a blind-spot camera."
+    }
   ],
   "disciplines": [
-    ["Silicon", "ESP32-S3, STM32, FreeRTOS"],
-    ["Systems", "Rust, C/C++, Tauri"],
-    ["Web", "TypeScript, React, Next.js"],
-    ["Agents", "LLM tooling, RAG, YOLOv8"]
+    [
+      "Silicon",
+      "ESP32-S3, STM32, FreeRTOS"
+    ],
+    [
+      "Systems",
+      "Rust, C/C++, Tauri"
+    ],
+    [
+      "Web",
+      "TypeScript, React, Next.js"
+    ],
+    [
+      "Agents",
+      "LLM tooling, RAG, YOLOv8"
+    ]
   ]
 }

@@ -88,21 +88,24 @@ def fetch_live(profile, live):
             live["busiest"] = max(tally, key=tally.get)
     attempt("busiest repo", busiest)
 
+    repos = []
     for p in profile["projects"]:
-        if not p.get("repo"):
-            continue
-        rec = live.setdefault("repos", {}).setdefault(p["repo"], {})
+        for r in p.get("repos") or ([p["repo"]] if p.get("repo") else []):
+            if r not in repos:
+                repos.append(r)
+    for repo in repos:
+        rec = live.setdefault("repos", {}).setdefault(repo, {})
 
-        def one(p=p, rec=rec):
-            rec["pushed_at"] = api(f"/repos/{p['repo']}", token)[0]["pushed_at"]
-            commits, link = api(f"/repos/{p['repo']}/commits?per_page=1", token)
+        def one(repo=repo, rec=rec):
+            rec["pushed_at"] = api(f"/repos/{repo}", token)[0]["pushed_at"]
+            commits, link = api(f"/repos/{repo}/commits?per_page=1", token)
             m = re.search(r'[?&]page=(\d+)>; rel="last"', link)
             rec["commits"] = int(m.group(1)) if m else len(commits)
             if commits:
                 rec["latest"] = commits[0]["commit"]["message"].split("\n")[0]
                 rec["latest_at"] = commits[0]["commit"]["author"]["date"]
-            rec["languages"] = api(f"/repos/{p['repo']}/languages", token)[0]
-        attempt(p["repo"], one)
+            rec["languages"] = api(f"/repos/{repo}/languages", token)[0]
+        attempt(repo, one)
     live["updated"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
@@ -438,6 +441,87 @@ def screenshot_card(p, live, img_name, name, seed, flip=False):
     save(name, cv, w, h, f"{p['title']} {p['desc']}")
 
 
+def repo_commits(p, live):
+    total, seen = 0, False
+    for r in p.get("repos") or [p["repo"]]:
+        c = (live.get("repos", {}).get(r) or {}).get("commits")
+        if c:
+            total, seen = total + c, True
+    return total if seen else None
+
+
+def dataflow(p, live):
+    w, h = 784, 444
+    cv = canvas(w, h, (240, 240, 236), seed=161)
+    C.brush(cv, [(470, 120), (600, 96), (790, 118)], width=74, color=(246, 226, 60), seed=16, opacity=0.95)
+    shot = C.tear(C.fit_image(art("dataflow.png"), 476, 212), "tblr", amp=3, seed=162)
+    C.place(cv, shot, 262, 140, angle=-2)
+    C.place(cv, C.tape(92, 24, seed=163), 40, 40, angle=-30, drop=False)
+    C.place(cv, C.tape(92, 24, seed=164), 470, 248, angle=-24, drop=False)
+    C.text(cv, 528, 132, "DATA", "BrDisplayCond", 132, INK, spacing=-3)
+    C.text(cv, 528, 240, "FLOW", "BrDisplayCond", 132, INK, spacing=-3)
+    note(cv, 562, 284, "visualiser", 34, BLUE, angle=-4)
+    para(cv, 24, 300, p["desc"], "BrText", 16, 23, 430)
+    note(cv, 470, 352, "change one file, see what breaks", 26, angle=-2)
+    C.arrow(cv, (490, 334), (480, 296), (448, 266), seed=165)
+    strip = C.label("Rust + Tauri + React, runs offline", "BrTextBold", 14, seed=166)
+    C.place(cv, strip, 500, 380, angle=1.2, anchor="tl")
+    commits = repo_commits(p, live)
+    note(cv, 26, 414, f"{commits} commits" if commits else "", 32, INK)
+    C.pen(cv, C.loop_scribble(84, 404, 74, 24, turns=1.15, seed=167), width=2.6)
+    stamp(cv, 724, 300, [p.get("tag", "")], angle=-7, w=80)
+    save("dataflow", cv, w, h, f"{p['title']}: {p['desc']}")
+
+
+def _helmet(w, h, seed):
+    """A full-face helmet, side view, cut from yellow paper with a black visor."""
+    d = (f"M{px(34)},{px(170)} C{px(8)},{px(130)} {px(10)},{px(60)} {px(70)},{px(28)} "
+         f"C{px(130)},{px(-2)} {px(218)},{px(14)} {px(244)},{px(84)} "
+         f"L{px(254)},{px(150)} C{px(256)},{px(178)} {px(240)},{px(196)} {px(214)},{px(196)} "
+         f"L{px(176)},{px(196)} C{px(158)},{px(176)} {px(120)},{px(172)} {px(90)},{px(176)} "
+         f"L{px(34)},{px(170)} Z")
+    mask = C._svg_layer((px(w), px(h)), f'<path d="{d}" fill="black"/>').split()[3]
+    shell_img = C.paper(w, h, (246, 216, 40), seed=seed)
+    shell_img.putalpha(mask)
+    visor = (f"M{px(150)},{px(70)} C{px(190)},{px(60)} {px(236)},{px(74)} {px(246)},{px(104)} "
+             f"L{px(248)},{px(132)} C{px(210)},{px(130)} {px(170)},{px(124)} {px(146)},{px(112)} "
+             f"C{px(136)},{px(98)} {px(138)},{px(78)} {px(150)},{px(70)} Z")
+    vmask = C._svg_layer((px(w), px(h)), f'<path d="{visor}" fill="black"/>').split()[3]
+    vis = C.paper(w, h, (24, 24, 28), seed=seed + 1)
+    vis.putalpha(vmask)
+    shell_img.alpha_composite(vis)
+    stripe = (f'<path d="M{px(30)},{px(120)} C{px(60)},{px(60)} {px(110)},{px(34)} {px(170)},{px(36)}" '
+              f'fill="none" stroke="rgb{RED}" stroke-width="{px(9)}" stroke-linecap="round"/>')
+    shell_img.alpha_composite(C._grit(C._svg_layer((px(w), px(h)), stripe), seed, keep=0.9, blur=0.4))
+    vent = "".join(f'<path d="M{px(x)},{px(150)} L{px(x + 14)},{px(150)}" stroke="rgb(30,30,34)" '
+                   f'stroke-width="{px(3)}" stroke-linecap="round"/>' for x in (190, 212))
+    shell_img.alpha_composite(C._svg_layer((px(w), px(h)), vent))
+    return shell_img
+
+
+def smart_helmet(p, live):
+    w, h = 384, 444
+    cv = canvas(w, h, (226, 226, 222), seed=171)
+    C.grid(cv)
+    hel = sticker(_helmet(260, 204, 172), 236, border=8)
+    C.place(cv, hel, 140, 132, angle=-7)
+    chips = [("STM32", "noise cancelling", 54), ("ESP32", "bluetooth audio", 112),
+             ("ESP32-S3", "crash + SOS", 170), ("YOLOv8", "blind-spot cam", 228)]
+    ends = [(190, 62), (236, 104), (226, 172), (204, 222)]
+    for i, (chip, what, y) in enumerate(chips):
+        C.pen(cv, [(262, y - 6), ends[i]], width=1.4, color=GRAPHITE, seed=180 + i)
+        C.pen(cv, [(ends[i][0] - 2, ends[i][1]), (ends[i][0] + 2, ends[i][1])], width=4, color=GRAPHITE, seed=190 + i)
+        C.text(cv, 268, y - 2, chip, "BrTextBold", 13, INK)
+        C.text(cv, 268, y + 14, what, "Pen", 18, GRAPHITE)
+    C.text(cv, 18, 330, "SMART", "BrDisplayCond", 92, INK, spacing=-2)
+    C.text(cv, 18, 404, "HELMET", "BrDisplayCond", 92, INK, spacing=-2)
+    note(cv, 24, 262, "crash? it calls for help", 22, angle=-3)
+    commits = repo_commits(p, live)
+    n = len(p.get("repos") or [1])
+    note(cv, 22, 432, f"C + Flutter   /   {commits} commits across {n} repos" if commits else "C + Flutter", 22, INK)
+    save("smart-helmet", cv, w, h, f"{p['title']}: {p['desc']}")
+
+
 def long_ride(p, live):
     import random
     w, h = 384, 328
@@ -502,9 +586,9 @@ def footer(p, live):
     strip = C.paper(1100, 46, WHITE, seed=192)
     strip = C.tear(strip, "tblr", amp=2.5, seed=193)
     C.place(cv, strip, w / 2, h / 2, angle=-0.4)
-    note(cv, 70, 52, f"cut, pasted and rebuilt every morning from live GitHub data. last run {day(live.get('updated'))}.", 26, INK)
+    note(cv, 70, 52, f"cut, pasted and rebuilt every morning and night from live GitHub data. last run {day(live.get('updated'))}.", 26, INK)
     C.text(cv, w - 230, 50, "Anuvab Das, Kolkata", "BrTextBold", 15, INK)
-    save("footer", cv, w, h, "Rebuilt every morning from live GitHub data.")
+    save("footer", cv, w, h, "Rebuilt every morning and night from live GitHub data.")
 
 
 def main():
@@ -522,6 +606,8 @@ def main():
              "hex-desktop": lambda: hex_desktop(P["hex-desktop"], live),
              "perch": lambda: screenshot_card(P["perch"], live, "perch.png", "perch", 200),
              "vantage": lambda: screenshot_card(P["vantage"], live, "vantage.png", "vantage", 210, flip=True),
+             "smart-helmet": lambda: smart_helmet(P["smart-helmet"], live),
+             "dataflow": lambda: dataflow(P["dataflow"], live),
              "long-ride": lambda: long_ride(P["long-ride"], live),
              "disciplines": lambda: disciplines(profile),
              "footer": lambda: footer(profile, live)}

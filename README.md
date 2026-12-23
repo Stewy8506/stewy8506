@@ -8,6 +8,8 @@
 
 <a href="https://games-site-omega.vercel.app"><img src="./assets/perch.svg" width="50%" alt="perch.: games with a seat for everyone."></a><a href="https://vantage-theta-five.vercel.app/"><img src="./assets/vantage.svg" width="50%" alt="Vantage: AI copywriters that debate each other."></a>
 
+<a href="https://github.com/Stewy8506/Smart-Helmet-System"><img src="./assets/smart-helmet.svg" width="33.333%" alt="Smart Helmet: three microcontrollers in a motorcycle helmet: noise-cancelling audio, crash detection that calls for help, and a blind-spot camera."></a><a href="https://github.com/Stewy8506/Repository-Visualiser"><img src="./assets/dataflow.svg" width="66.666%" alt="Dataflow Visualiser: a native desktop app that maps your codebase as a live dependency graph and shows what breaks before you change a file."></a>
+
 <a href="https://github.com/Stewy8506/3D-Bike-Game"><img src="./assets/long-ride.svg" width="33.333%" alt="Long Ride: a slow 3D motorcycle ride around a tiny planet."></a><img src="./assets/disciplines.svg" width="66.666%" alt="Silicon, systems, web and agents.">
 
-<img src="./assets/footer.svg" width="100%" alt="Rebuilt every morning from live GitHub data.">
+<img src="./assets/footer.svg" width="100%" alt="Rebuilt every morning and night from live GitHub data.">
